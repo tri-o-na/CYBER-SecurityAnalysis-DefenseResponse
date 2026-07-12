@@ -11,6 +11,7 @@ import csv
 import re
 from collections import Counter
 from pathlib import Path
+from datetime import datetime
 
 # ---------------------------------------------------------------------------
 # ASSUMPTIONS (justifications in README
@@ -23,7 +24,7 @@ EXCLUDE_CRON_SESSIONS = True
 
 # justification 3: keeping sudo lines to show what authenticated users did
 KEEP_SUDO_LINES = True 
-
+ASSUMED_YEAR = 2026  # reused only internally for time-delta/window calculations
 
 # ---------------------------------------------------------------------------
 # Regex patterns for each known event type.
@@ -168,6 +169,8 @@ def parse_log(input_path: Path):
 
     return records, unparsed, type_tally
 
+def parsed_dt(record):
+    return datetime.strptime(f"{ASSUMED_YEAR} {record['timestamp']}", "%Y %b %d %H:%M:%S")
 
 """Decide which event types count towards 'failed authentication attempt'."""
 def is_failed_attempt(record) -> bool:    
