@@ -171,3 +171,115 @@ def compute_percentile_threshold(values, percentile=75):
     if not values:
         return 0
     return statistics.quantiles(values, n=100)[percentile - 1]
+
+def compute_natural_break_threshold(values):
+    # Finds largest gap between consecutive sorted values and returns the midpoint as a threshold.
+    if len(values) < 2:
+        return values[0] if values else 0
+    sorted_vals = sorted(values)
+    gaps = [(sorted_vals[i+1] - sorted_vals[i], i) for i in range(len(sorted_vals) - 1)]
+    biggest_gap, idx = max(gaps)
+    return (sorted_vals[idx] + sorted_vals[idx + 1]) / 2
+
+
+
+
+
+
+
+
+
+
+
+
+
+# =============================================================================
+# THRESHOLD CALIBRATION / JUSTIFICATION HELPERS
+# Only for justifying why specific threshold were picked
+# =============================================================================
+
+def print_distribution(values, label):
+    """1: min/max/mean/median for any metric (pid_gap, usernames, volume, cv)."""
+    if not values:
+        print(f"{label}: no data")
+        return
+    print(f"{label}: n={len(values)} "
+          f"min={min(values):.2f} max={max(values):.2f} "
+          f"mean={statistics.mean(values):.2f} median={statistics.median(values):.2f}")
+
+
+def count_rapid_transitions_per_ip(rapid_rows):
+    """5: how many rapid transitions each IP has, sorted highest first."""
+    counts = Counter(r["src_ip"] for r in rapid_rows)
+    print("rapid_transitions per IP:")
+    for ip, count in counts.most_common():
+        print(f"  {ip}: {count}")
+    return counts
+
+
+def check_percentile_cutoff(values, percentile, label):
+    """6: shows where a percentile cutoff actually falls vs the real values,
+    so you can see if it's landing somewhere sensible or arbitrary."""
+    sorted_vals = sorted(values)
+    threshold = compute_percentile_threshold(values, percentile)
+    above = [v for v in sorted_vals if v >= threshold]
+    below = [v for v in sorted_vals if v < threshold]
+    print(f"{label}: {percentile}th percentile = {threshold:.2f}")
+    print(f"  {len(below)} values below, {len(above)} values above")
+    print(f"  values just below cutoff: {below[-3:]}")
+    print(f"  values just above cutoff: {above[:3]}")
+
+
+def check_natural_break_cutoff(values, label):
+    """7: shows the size of the gap at the natural-break point, so you can
+    see if the split is a real cluster boundary or a weak/arbitrary one."""
+    sorted_vals = sorted(values)
+    threshold = compute_natural_break_threshold(values)
+    gaps = [(sorted_vals[i+1] - sorted_vals[i], i) for i in range(len(sorted_vals) - 1)]
+    biggest_gap, idx = max(gaps)
+    avg_gap = statistics.mean(g for g, _ in gaps)
+    print(f"{label}: natural break at {threshold:.2f} "
+          f"(gap size {biggest_gap:.1f}, vs average gap {avg_gap:.1f})")
+    print(f"  -> {'strong' if biggest_gap > avg_gap * 3 else 'weak'} natural cluster boundary")
+
+
+def cross_check_signal_vs_volume(username_targeting, signals_by_ip):
+    """8: does high attempt volume actually correlate with being flagged?
+    If flagged IPs don't have higher volume on average, volume isn't
+    actually driving the classification the way you'd expect."""
+    volume_by_ip = {r["src_ip"]: r["total_attempts"] for r in username_targeting}
+    flagged_volumes = [volume_by_ip[ip] for ip in signals_by_ip if ip in volume_by_ip]
+    unflagged_volumes = [v for ip, v in volume_by_ip.items() if ip not in signals_by_ip]
+
+    print("Volume comparison: flagged vs unflagged IPs")
+    if flagged_volumes:
+        print(f"  flagged   avg={statistics.mean(flagged_volumes):.1f}")
+    if unflagged_volumes:
+        print(f"  unflagged avg={statistics.mean(unflagged_volumes):.1f}")
+
+
+def run_threshold_diagnostics(pid_gaps, username_targeting, timing_reg, rapid, verdicts, records):
+    """Runs all calibration checks in one go. Call manually, not from the
+    normal pipeline run -- this is a development/justification tool."""
+    print("\n" + "=" * 60)
+    print("THRESHOLD CALIBRATION DIAGNOSTICS (for report justification)")
+    print("=" * 60)
+
+    print_distribution([r["avg_pid_gap"] for r in pid_gaps], "avg_pid_gap")
+    print_distribution([r["unique_usernames_targeted"] for r in username_targeting], "unique_usernames_targeted")
+    print_distribution([r["total_attempts"] for r in username_targeting], "total_attempts")
+    print_distribution([r["cv_gap"] for r in timing_reg], "cv_gap")
+
+    print()
+    count_rapid_transitions_per_ip(rapid)
+
+    print()
+    check_percentile_cutoff([r["avg_pid_gap"] for r in pid_gaps], 25, "avg_pid_gap")
+    check_percentile_cutoff([r["unique_usernames_targeted"] for r in username_targeting], 75, "unique_usernames_targeted")
+
+    print()
+    check_natural_break_cutoff([r["total_attempts"] for r in username_targeting], "total_attempts")
+
+    print()
+    signals_by_ip = {ip: v["signals"] for ip, v in verdicts.items() if v["score"] > 0}
+    cross_check_signal_vs_volume(username_targeting, signals_by_ip)

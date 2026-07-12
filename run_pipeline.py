@@ -65,14 +65,16 @@ def classify_ips(pid_gaps, rapid, username_targeting):
     scores = Counter()
     signals = {}
 
-    # >>> JUSTIFY <<<: cutoffs computed from THIS extract's own data
-    # distribution rather than guessed constants -- document reasoning
-    # in README (e.g. "75th percentile = top quarter most extreme").
+    all_ips = {r["src_ip"] for r in username_targeting}
+
     pid_gap_threshold = ck.compute_percentile_threshold(
-        [r["avg_pid_gap"] for r in pid_gaps], percentile=25  # LOW gap = tight/automated
+        [r["avg_pid_gap"] for r in pid_gaps], percentile=25
     )
     username_threshold = ck.compute_percentile_threshold(
         [r["unique_usernames_targeted"] for r in username_targeting], percentile=75
+    )
+    volume_threshold = ck.compute_natural_break_threshold(
+        [r["total_attempts"] for r in username_targeting]
     )
 
     for r in pid_gaps:
@@ -89,9 +91,12 @@ def classify_ips(pid_gaps, rapid, username_targeting):
         if r["unique_usernames_targeted"] >= username_threshold:
             scores[r["src_ip"]] += 1
             signals.setdefault(r["src_ip"], []).append("wide_username_targeting")
+        if r["total_attempts"] >= volume_threshold:  # NEW
+            scores[r["src_ip"]] += 1
+            signals.setdefault(r["src_ip"], []).append("high_attempt_volume")
 
     verdicts = {}
-    for ip in set(scores) | set(signals):
+    for ip in all_ips:
         score = scores.get(ip, 0)
         verdicts[ip] = {
             "score": score,
@@ -105,6 +110,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", required=True)
     parser.add_argument("--outdir", default="output/parsingResults")
+    parser.add_argument("--verify-thresholds", action="store_true",
+                         help="Print threshold calibration diagnostics (dev/justification tool, not part of normal output)")
     args = parser.parse_args()
 
     input_path = Path(args.input)
@@ -245,6 +252,8 @@ def main():
 
     print(f"\n3_fraud_log.csv: {len(fraud_log)} rows")
     print(f"3_normal_log.csv: {len(normal_log)} rows")
+    if args.verify_thresholds:
+        ck.run_threshold_diagnostics(pid_gaps, username_targeting, timing_reg, rapid, verdicts, records)
     print(f"\nAll outputs written to: {outdir.resolve()}")
 
 

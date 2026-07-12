@@ -1,18 +1,21 @@
 src_ip,score,verdict,signals
-192.0.2.31,3,fraud,"tight_pid_gaps, rapid_transitions, wide_username_targeting"
-198.51.100.23,2,fraud,"tight_pid_gaps, rapid_transitions"
-203.0.113.45,1,normal,rapid_transitions
+198.51.100.62,2,fraud,"rapid_transitions, high_attempt_volume"
+203.0.113.49,2,fraud,"rapid_transitions, high_attempt_volume"
 192.0.2.20,3,fraud,"tight_pid_gaps, rapid_transitions, wide_username_targeting"
-203.0.113.48,1,normal,rapid_transitions
-192.0.2.12,2,fraud,"tight_pid_gaps, wide_username_targeting"
-198.51.100.24,2,fraud,"rapid_transitions, wide_username_targeting"
-198.51.100.62,1,normal,rapid_transitions
-203.0.113.49,1,normal,rapid_transitions
-198.51.100.26,2,fraud,"tight_pid_gaps, wide_username_targeting"
-192.0.2.10,1,normal,rapid_transitions
-198.51.100.61,1,normal,rapid_transitions
+203.0.113.46,2,fraud,"rapid_transitions, high_attempt_volume"
+203.0.113.47,2,fraud,"rapid_transitions, high_attempt_volume"
+192.0.2.30,0,normal,
 192.0.2.40,1,normal,wide_username_targeting
-198.51.100.60,1,normal,rapid_transitions
-203.0.113.47,1,normal,rapid_transitions
+192.0.2.21,0,normal,
+198.51.100.23,2,fraud,"tight_pid_gaps, rapid_transitions"
+192.0.2.12,2,fraud,"tight_pid_gaps, wide_username_targeting"
+192.0.2.10,1,normal,rapid_transitions
 198.51.100.25,1,normal,wide_username_targeting
-203.0.113.46,1,normal,rapid_transitions
+203.0.113.45,2,fraud,"rapid_transitions, high_attempt_volume"
+198.51.100.61,2,fraud,"rapid_transitions, high_attempt_volume"
+192.0.2.31,3,fraud,"tight_pid_gaps, rapid_transitions, wide_username_targeting"
+203.0.113.48,2,fraud,"rapid_transitions, high_attempt_volume"
+198.51.100.60,2,fraud,"rapid_transitions, high_attempt_volume"
+198.51.100.24,2,fraud,"rapid_transitions, wide_username_targeting"
+198.51.100.26,2,fraud,"tight_pid_gaps, wide_username_targeting"
+192.0.2.11,0,normal,
