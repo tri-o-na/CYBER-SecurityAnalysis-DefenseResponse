@@ -1,0 +1,14 @@
+field,value
+input_path,2_auth.log
+input_sha256,1b0136ed209f474495450b50d9832560613b35e3cab2920f133d7378d7d2fe1e
+parser_path,analysis.py
+parser_sha256,d93833d0da288abe7d00d9a2e1395ce375e4d794c063ff93fd0b6dd8c1ec76ac
+assumed_year,2026
+timezone,unavailable in source log
+raw_nonblank_lines,12000
+retained_parser_records,11749
+excluded_cron_records,251
+unparsed_lines,0
+measurement_unit,"log-message records, not reconstructed SSH sessions"
+high_window_rule,count > Q3 + 1.5 × IQR
+recurrence_rule,high on at least two distinct dates

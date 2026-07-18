@@ -1,0 +1,40 @@
+check,status,detail
+input_exists,PASS,C:\Users\tony9\Documents\GitHub\3106-mini-project\2_auth.log
+broad_event_total_reconciliation,PASS,event rows=7843; component tally sum=7843
+broad_15min_complete,PASS,672 contiguous aligned intervals
+broad_15min_total,PASS,series sum=7843; event rows=7843
+broad_15min_zero_rows_present_when_needed,PASS,zero rows=31
+broad_30min_complete,PASS,336 contiguous aligned intervals
+broad_30min_total,PASS,series sum=7843; event rows=7843
+broad_30min_zero_rows_present_when_needed,PASS,zero rows=1
+broad_60min_complete,PASS,168 contiguous aligned intervals
+broad_60min_total,PASS,series sum=7843; event rows=7843
+broad_60min_zero_rows_present_when_needed,PASS,zero rows=0
+strict_event_total_reconciliation,PASS,event rows=6447; component tally sum=6447
+strict_15min_complete,PASS,672 contiguous aligned intervals
+strict_15min_total,PASS,series sum=6447; event rows=6447
+strict_15min_zero_rows_present_when_needed,PASS,zero rows=113
+strict_30min_complete,PASS,336 contiguous aligned intervals
+strict_30min_total,PASS,series sum=6447; event rows=6447
+strict_30min_zero_rows_present_when_needed,PASS,zero rows=21
+strict_60min_complete,PASS,168 contiguous aligned intervals
+strict_60min_total,PASS,series sum=6447; event rows=6447
+strict_60min_zero_rows_present_when_needed,PASS,zero rows=1
+required_csv_broad_30min_zero_filled.csv,PASS,broad_30min_zero_filled.csv
+required_csv_strict_30min_zero_filled.csv,PASS,strict_30min_zero_filled.csv
+required_csv_high_windows_all.csv,PASS,high_windows_all.csv
+required_csv_recurrence_all.csv,PASS,recurrence_all.csv
+required_csv_high_window_composition.csv,PASS,high_window_composition.csv
+required_csv_high_window_summary.csv,PASS,high_window_summary.csv
+required_csv_sensitivity_summary.csv,PASS,sensitivity_summary.csv
+required_csv_broad_vs_strict_summary.csv,PASS,broad_vs_strict_summary.csv
+required_csv_high_window_overlap.csv,PASS,high_window_overlap.csv
+required_csv_recurrence_overlap.csv,PASS,recurrence_overlap.csv
+required_figure_broad_30min_heatmap.png,PASS,broad_30min_heatmap.png
+required_figure_strict_30min_heatmap.png,PASS,strict_30min_heatmap.png
+required_figure_broad_vs_strict_timeseries.png,PASS,broad_vs_strict_timeseries.png
+required_figure_recurrence_comparison.png,PASS,recurrence_comparison.png
+required_figure_sensitivity_comparison.png,PASS,sensitivity_comparison.png
+required_figure_high_window_overlap.png,PASS,high_window_overlap.png
+no_orphan_figures,PASS,all PNGs in comparison/figures are in the script's required figure set
+comparison_report_generated,PASS,report values are generated from the same analysis tables written to CSV

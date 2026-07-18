@@ -1,0 +1,7 @@
+definition,definition_label,event_type,record_count
+broad,broad failure-associated records,failed_password,6148
+broad,broad failure-associated records,failed_password_invalid_user,299
+broad,broad failure-associated records,invalid_user,1015
+broad,broad failure-associated records,max_auth_exceeded,381
+strict,strict password-rejection records,failed_password,6148
+strict,strict password-rejection records,failed_password_invalid_user,299
