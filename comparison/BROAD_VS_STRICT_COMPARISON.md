@@ -10,6 +10,26 @@ The **strict** definition includes only `failed_password` and `failed_password_i
 
 One SSH interaction can emit more than one message—for example, a username-validity message, a password-rejection message, and a maximum-authentication summary. The parser does not reconstruct connections or de-duplicate such messages. The broad total must therefore not be presented as unique login attempts.
 
+## Decision summary
+
+| Measure | Broad definition | Strict definition |
+|---|---:|---:|
+| Included records | Password failures, invalid-user messages, and maximum-authentication messages | Explicit password-rejection messages only |
+| Total records | 7843 | 6447 |
+| Complete 30-minute intervals | 336 | 336 |
+| Zero-count intervals | 1 | 21 |
+| Q1 | 4.75 | 2 |
+| Q3 | 17 | 9 |
+| IQR | 12.25 | 7 |
+| Exploratory threshold | 35.375 | 19.5 |
+| High windows | 70 | 70 |
+| Recurrent clock-time slots | 10 | 10 |
+| Maximum window count | 99 | 94 |
+| Shared high windows | 70/70 | 70/70 |
+| Shared recurrent slots | 10/10 | 10/10 |
+
+Although the definitions produce different totals and thresholds, they identify exactly the same high windows and recurrent slots. The time-clustering conclusion is therefore robust to the event definition.
+
 ## Primary 30-minute findings
 
 The broad series has 336 complete intervals, 1 zero-count interval(s), and 7843 records. Its minimum is 0, maximum 99, mean 23.3423, median 10, Q1 4.75, Q3 17, and IQR 12.25. The exploratory threshold is 35.375; 70 windows have counts strictly greater than it. There are 10 recurrent clock-time slots.
@@ -34,16 +54,25 @@ They share 10 recurrent clock-time slots. Broad-only recurrent slots: 0; strict-
 
 The largest source IP is the same under both definitions in 66 of 70 shared high windows (94.2857%). The largest username is the same in 64 shared windows (91.4286%). Aggregated across all high windows, the broad and strict series have the same leading source IPs: broad `198.51.100.62` (690 records; 12.1672%) and strict `198.51.100.62` (676 records; 12.5721%). Their leading usernames are different: broad `backup` (808 records; 14.2479%) and strict `alice` (797 records; 14.8224%). Username strings are not evidence that accounts exist, are privileged, or belong to particular people.
 
+## Recurrent-period summary
+
+| Recurrent period | Number of 30-minute slots | Dates present | Broad/strict agreement |
+|---|---:|---:|---|
+| 06:00–08:00 | 4 | 7 of 7 | Complete |
+| 12:00–13:00 | 2 | 7 of 7 | Complete |
+| 18:00–19:00 | 2 | 7 of 7 | Complete |
+| 23:00–00:00 | 2 | 7 of 7 | Complete |
+| **Total** | **10** | **All 7 dates** | **100% overlap** |
+
+This grouped view is a compact presentation of the individual slots retained in `comparison/output/recurrence_all.csv`.
+
 ## Bucket-size sensitivity
 
-| Definition | Minutes | Intervals | Zero intervals | High windows | Recurrent slots | Maximum date recurrence |
-|---|---:|---:|---:|---:|---:|---:|
-| broad | 15 | 672 | 31 | 140 | 20 | 7 |
-| broad | 30 | 336 | 1 | 70 | 10 | 7 |
-| broad | 60 | 168 | 0 | 35 | 5 | 7 |
-| strict | 15 | 672 | 113 | 140 | 20 | 7 |
-| strict | 30 | 336 | 21 | 70 | 10 | 7 |
-| strict | 60 | 168 | 1 | 35 | 5 | 7 |
+| Interval | Broad high windows | Strict high windows | Broad recurrent slots | Strict recurrent slots | Maximum date recurrence |
+|---|---:|---:|---:|---:|---:|
+| 15 minutes | 140 | 140 | 20 | 20 | 7 |
+| 30 minutes | 70 | 70 | 10 | 10 | 7 |
+| 60 minutes | 35 | 35 | 5 | 5 | 7 |
 
 The result is **stable across interval sizes**: recurrence is assessed separately with each interval's own zero-filled series and IQR threshold. The primary recurrence conclusion survives the strict definition under the stated rule. This describes a repeated timing pattern only; timing alone cannot establish intent. If reported, the careful inference is that the pattern recurs at similar clock times and is consistent with scheduled or scripted activity, while alternative explanations remain.
 

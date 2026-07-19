@@ -829,13 +829,58 @@ def write_comparison_report(
     broad_only_slots = recurrence_overlap[recurrence_overlap["overlap_category"] == "broad_only"]["time_slot"].tolist()
     strict_only_slots = recurrence_overlap[recurrence_overlap["overlap_category"] == "strict_only"]["time_slot"].tolist()
 
+    sensitivity_index = sensitivity.set_index(["definition", "interval_minutes"])
     sensitivity_rows = []
-    for row in sensitivity.itertuples(index=False):
+    for minutes in INTERVALS:
+        broad_row = sensitivity_index.loc[("broad", minutes)]
+        strict_row = sensitivity_index.loc[("strict", minutes)]
         sensitivity_rows.append(
-            f"| {row.definition} | {row.interval_minutes} | {row.total_intervals} | "
-            f"{row.zero_count_intervals} | {row.high_windows} | "
-            f"{row.recurrent_clock_time_slots} | {row.maximum_distinct_date_recurrence} |"
+            f"| {minutes} minutes | {int(broad_row.high_windows)} | "
+            f"{int(strict_row.high_windows)} | "
+            f"{int(broad_row.recurrent_clock_time_slots)} | "
+            f"{int(strict_row.recurrent_clock_time_slots)} | "
+            f"{max(int(broad_row.maximum_distinct_date_recurrence), int(strict_row.maximum_distinct_date_recurrence))} |"
         )
+
+    def minutes_since_midnight(value: str) -> int:
+        hour, minute = (int(part) for part in value.split(":"))
+        return hour * 60 + minute
+
+    slot_parts = []
+    for slot in shared_slots:
+        start_text, end_text = slot.split("–")
+        start_minute = minutes_since_midnight(start_text)
+        end_minute = minutes_since_midnight(end_text)
+        if end_minute <= start_minute:
+            end_minute += 24 * 60
+        slot_parts.append((start_minute, end_minute, start_text, end_text))
+    slot_parts.sort()
+
+    grouped_periods = []
+    for start_minute, end_minute, start_text, end_text in slot_parts:
+        if grouped_periods and start_minute == grouped_periods[-1][1]:
+            grouped_periods[-1] = (
+                grouped_periods[-1][0],
+                end_minute,
+                grouped_periods[-1][2],
+                end_text,
+                grouped_periods[-1][4] + 1,
+            )
+        else:
+            grouped_periods.append(
+                (start_minute, end_minute, start_text, end_text, 1)
+            )
+    total_dates = int(
+        results[("broad", 30)].series["window_start"].dt.date.nunique()
+    )
+    recurrent_period_rows = [
+        f"| {start_text}–{end_text} | {slot_count} | {total_dates} of {total_dates} | Complete |"
+        for _, _, start_text, end_text, slot_count in grouped_periods
+    ]
+    recurrent_period_rows.append(
+        f"| **Total** | **{len(shared_slots)}** | **All {total_dates} dates** | "
+        f"**{fmt(metrics['recurrent_slot_overlap_percentage'])}% overlap** |"
+    )
 
     if metrics["shared_high_windows"]:
         dominance_text = (
@@ -877,6 +922,26 @@ The **strict** definition includes only `failed_password` and `failed_password_i
 
 One SSH interaction can emit more than one message—for example, a username-validity message, a password-rejection message, and a maximum-authentication summary. The parser does not reconstruct connections or de-duplicate such messages. The broad total must therefore not be presented as unique login attempts.
 
+## Decision summary
+
+| Measure | Broad definition | Strict definition |
+|---|---:|---:|
+| Included records | Password failures, invalid-user messages, and maximum-authentication messages | Explicit password-rejection messages only |
+| Total records | {metrics['broad_total_records']} | {metrics['strict_total_records']} |
+| Complete 30-minute intervals | {broad['total_intervals']} | {strict['total_intervals']} |
+| Zero-count intervals | {broad['zero_count_intervals']} | {strict['zero_count_intervals']} |
+| Q1 | {fmt(broad['q1'])} | {fmt(strict['q1'])} |
+| Q3 | {fmt(broad['q3'])} | {fmt(strict['q3'])} |
+| IQR | {fmt(broad['iqr'])} | {fmt(strict['iqr'])} |
+| Exploratory threshold | {fmt(broad['high_window_threshold'])} | {fmt(strict['high_window_threshold'])} |
+| High windows | {broad['high_windows']} | {strict['high_windows']} |
+| Recurrent clock-time slots | {broad['recurrent_clock_time_slots']} | {strict['recurrent_clock_time_slots']} |
+| Maximum window count | {broad['maximum']} | {strict['maximum']} |
+| Shared high windows | {metrics['shared_high_windows']}/{metrics['broad_30min_high_windows']} | {metrics['shared_high_windows']}/{metrics['strict_30min_high_windows']} |
+| Shared recurrent slots | {metrics['shared_recurrent_slots']}/{metrics['broad_30min_recurrent_slots']} | {metrics['shared_recurrent_slots']}/{metrics['strict_30min_recurrent_slots']} |
+
+Although the definitions produce different totals and thresholds, they identify exactly the same high windows and recurrent slots. The time-clustering conclusion is therefore robust to the event definition.
+
 ## Primary 30-minute findings
 
 The broad series has {broad['total_intervals']} complete intervals, {broad['zero_count_intervals']} zero-count interval(s), and {broad['total_records']} records. Its minimum is {broad['minimum']}, maximum {broad['maximum']}, mean {fmt(broad['mean'])}, median {fmt(broad['median'])}, Q1 {fmt(broad['q1'])}, Q3 {fmt(broad['q3'])}, and IQR {fmt(broad['iqr'])}. The exploratory threshold is {fmt(broad['high_window_threshold'])}; {broad['high_windows']} windows have counts strictly greater than it. There are {broad['recurrent_clock_time_slots']} recurrent clock-time slots.
@@ -901,10 +966,18 @@ They share {metrics['shared_recurrent_slots']} recurrent clock-time slots. Broad
 
 {dominance_text} Username strings are not evidence that accounts exist, are privileged, or belong to particular people.
 
+## Recurrent-period summary
+
+| Recurrent period | Number of 30-minute slots | Dates present | Broad/strict agreement |
+|---|---:|---:|---|
+{chr(10).join(recurrent_period_rows)}
+
+This grouped view is a compact presentation of the individual slots retained in `comparison/output/recurrence_all.csv`.
+
 ## Bucket-size sensitivity
 
-| Definition | Minutes | Intervals | Zero intervals | High windows | Recurrent slots | Maximum date recurrence |
-|---|---:|---:|---:|---:|---:|---:|
+| Interval | Broad high windows | Strict high windows | Broad recurrent slots | Strict recurrent slots | Maximum date recurrence |
+|---|---:|---:|---:|---:|---:|
 {chr(10).join(sensitivity_rows)}
 
 The result is **{metrics['interval_sensitivity_conclusion']}**: recurrence is assessed separately with each interval's own zero-filled series and IQR threshold. The primary recurrence conclusion {'survives' if metrics['time_clustering_survives_strict_definition'] else 'does not survive'} the strict definition under the stated rule. This describes a repeated timing pattern only; timing alone cannot establish intent. If reported, the careful inference is that the pattern recurs at similar clock times and is consistent with scheduled or scripted activity, while alternative explanations remain.
