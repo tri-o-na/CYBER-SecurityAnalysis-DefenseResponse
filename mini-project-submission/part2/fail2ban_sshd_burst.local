@@ -1,0 +1,13 @@
+# Dataset-calibrated example for the supplied authentication log.
+# Validate the thresholds, log path, backend, and allow-list before production use.
+
+[sshd]
+enabled = true
+filter = sshd
+port = ssh
+logpath = /var/log/auth.log
+backend = polling
+findtime = 600
+maxretry = 8
+bantime = 7200
+
