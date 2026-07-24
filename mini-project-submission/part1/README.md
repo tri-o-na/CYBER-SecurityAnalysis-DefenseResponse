@@ -32,7 +32,7 @@ For the broad-versus-strict time comparison:
 python comparison/time_comparison.py --input <path-to-2_auth.log>
 ```
 
-The main pipeline produces parsed summaries under `output/parsingResults`. The visualization script produces the charts used in the report.
+This comparison command refreshes only the two supporting 30-minute CSVs and `output/chosen_visualisation.png`. The main pipeline produces parsed summaries under `output/parsingResults`, and the visualization script produces the other charts used in the report.
 
 ## Curated submission outputs
 
@@ -40,6 +40,8 @@ The main pipeline produces parsed summaries under `output/parsingResults`. The v
 - `output/top_source_ips.csv` — authentication-related records by source IP.
 - `output/top_source_ips.png` — required overview of the highest-volume source IPs.
 - `output/chosen_visualisation.png` — broad-versus-strict authentication activity over time; this is the strongest visualization for the focused question.
+- `comparison/time_comparison.py` — reproducible script used to generate the broad-versus-strict time comparison.
+- `comparison/output/broad_30min_zero_filled.csv` and `comparison/output/strict_30min_zero_filled.csv` — the two 30-minute time series supporting `chosen_visualisation.png`.
 - `output/targeted_usernames.csv` and `output/targeted_usernames.png` — most frequently targeted usernames.
 - `output/time_clustering_summary.csv` — comparison of broad and strict time-window results.
 - `output/recurrence_summary.csv` and `output/recurrence_visualisation.png` — recurrence evidence across time periods.
@@ -50,4 +52,3 @@ The main pipeline produces parsed summaries under `output/parsingResults`. The v
 - The dataset does not provide a year or timezone. The analysis uses 2026 as an assumed year solely to create sortable timestamps.
 - IQR-based anomalies and any `fraud` or `normal` labels are exploratory analytical labels, not proof of malicious or legitimate activity.
 - Timing and volume can support an inference of recurring automated or scripted activity, but they do not by themselves prove scheduling, botnet coordination, password spraying, or account compromise.
-
