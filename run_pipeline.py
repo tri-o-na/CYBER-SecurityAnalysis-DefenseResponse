@@ -109,7 +109,7 @@ def classify_ips(pid_gaps, rapid, username_targeting):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", required=True)
-    parser.add_argument("--outdir", default="output/parsingResults")
+    parser.add_argument("--outdir", default="output")
     parser.add_argument("--verify-thresholds", action="store_true",
                          help="Print threshold calibration diagnostics (dev/justification tool, not part of normal output)")
     args = parser.parse_args()

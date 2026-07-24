@@ -10,8 +10,8 @@ from matplotlib.patches import Patch
 from pathlib import Path
 
 # ---- config ----
-INPUT_DIR = Path("output/parsingResults")
-OUTPUT_DIR = Path("output/figures")
+INPUT_DIR = Path("output")
+OUTPUT_DIR = Path("output")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 TOP_N = 15
