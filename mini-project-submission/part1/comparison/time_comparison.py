@@ -50,7 +50,7 @@ def parse_args():
     )
     parser.add_argument(
         "--figure",
-        default="output/chosen_visualisation.png",
+        default="output/chosen_visualisation.png",  # broad_vs_strict_timeseries
         help="Path for the report figure",
     )
     return parser.parse_args()
