@@ -1,0 +1,10 @@
+event_type,count
+failed_password,6148
+accepted_password,1526
+invalid_user,1015
+session_opened,817
+session_closed,816
+preauth_disconnect,559
+max_auth_exceeded,381
+failed_password_invalid_user,299
+sudo_command,188
